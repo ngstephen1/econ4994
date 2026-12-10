@@ -1,6 +1,10 @@
 # Project Status
 
-Updated **2026-11-03**. Start with the
+Updated **2026-12-10**. The [revised preprint](../reports/professor_model/arxiv_20261128/README.md) uses a common penalty of 0.00109, selected solely in Scenario 1. All six revised portfolios were independently reconciled. The professor-model regression suite passed 720 tests. The local replication dataset reproduces the group tables and portfolio totals. The final preprint and its LaTeX source are available in the GitHub publication release.
+
+### November 3 checkpoint
+
+Start with the
 [current research guide](CURRENT_RESEARCH.md) for reading order, result files,
 policy definitions and next decisions. This page records the completed
 minimum-5% successor and its validation. Earlier checkpoints and test results

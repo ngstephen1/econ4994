@@ -1,0 +1,9 @@
+population_rows: 100000
+minority_rows: 43000
+group_assignment: top original group-stream uniforms across the full population
+target_percent_scenario_1: 6
+# Units of 0.00001 on the raw probability scale.
+coarse_ticks: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200]
+fine_radius_ticks: 9
+tick_denominator: 100000
+selection: minimum absolute approval count distance to target, then smaller positive penalty

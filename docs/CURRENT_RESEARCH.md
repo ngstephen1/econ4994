@@ -1,12 +1,16 @@
 # Current Research Guide
 
-Updated **2026-11-03**. Use this page and
+Updated **2026-12-10**. Use this page and
 [Project Status](PROJECT_STATUS.md) for the present repository state.
 Earlier reports preserve the conclusions and plans recorded at each stage;
 some are checksum-bound inputs to later experiments and remain unchanged.
 This guide supersedes their planning language without rewriting the evidence.
 
-## Read these first
+## November 28 preprint
+
+The [eight-page preprint and replication guide](../reports/professor_model/arxiv_20261128/README.md) use a population with exactly 43% minority borrowers. Penalized minority approval is 6.01% in Scenario 1 and 4.75% in Scenario 2. The November 3 slides below describe an earlier population and calibration.
+
+## Earlier studies
 
 | Question | Current document |
 |---|---|

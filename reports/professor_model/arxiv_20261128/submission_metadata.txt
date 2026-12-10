@@ -1,0 +1,7 @@
+Title: Who Gets a Loan When Default Risk Is Uncertain? Direct Discrimination, Risk Prediction, and Bank Profit
+Authors: Nguyen Phan Nguyen
+Suggested primary category: econ.GN
+Comments: 8 pages, 4 figures, 3 tables, including two appendices.
+
+Abstract
+How does a penalty on minority borrowers affect credit access and bank profit, and can gradient boosting improve on a simple linear lender? I compare three banks facing the same budget and 20,000 simulated loan requests. When risk distributions are equal across groups, adding a penalty to an ordinary least squares (OLS) score reduces minority approval from 18.83% to 6.01%, the approximate rate targeted by calibration. Expected profit falls 0.14%. When an unobserved risk factor differs across groups, the same penalty reduces minority approval from 15.24% to 4.75% and profit falls 0.19%. Gradient boosting funds more borrowers than OLS in both scenarios, yet earns 28.12% and 8.88% less, respectively. It narrows the approval gap only in the second scenario. Income-linked loan sizes and a common cutoff that keeps tied scores together help explain how the number of borrowers served can rise while the dollars lent fall.
