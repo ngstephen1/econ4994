@@ -1,7 +1,7 @@
 # Preserved Version 1 and Version 2 Run Guide
 
-These workflows are separate from the [current professor model](../README.md#current-professor-model).
-Use the [root setup instructions](../README.md#setup) first. Commands are
+These workflows are separate from the [current professor model](../RESEARCH_GUIDE.md#current-professor-model).
+Use the [root setup instructions](../RESEARCH_GUIDE.md#setup) first. Commands are
 manual reproduction entry points, not a recommendation to recompute completed
 or expensive experiments. Consult each stage's documentation before writing
 outputs; keep original evidence and frozen scientific parameters intact.

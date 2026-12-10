@@ -1,0 +1,36 @@
+{
+  "arxiv_status": "prepared locally, not submitted",
+  "dataset_status": "public, ungated, byte-verified anonymous downloads",
+  "dataset_license": "cc-by-4.0",
+  "dataset_release_sha256": "8e8242ecfee28aa8b20117d6b8a962a35a5adf72d3ca7548212bfb01e8c978c9",
+  "dataset_file_count": 25,
+  "dataset_configurations": 9,
+  "tables_verified": {
+    "portfolios": 6,
+    "groups": 12
+  },
+  "professor_model_test_output": "720 passed in 27.82s",
+  "scientific_manifest_sha256": "21e4a3ffeee327338aa9ce6ce54e1bf5abc47cbee63dec6119b533ada50d6a83",
+  "clean_source_build_pages": 8,
+  "rendered_pages_visually_reviewed": 8,
+  "files": {
+    "lending_preprint.pdf": "cdaa089044f893231a0cd7cd998af0e87c2496921c186cbd7d54ed76fca54718",
+    "arxiv_source.zip": "1a354f5c20f1fe35e9239a2ed8706061619722974c0a8441384d0bf9f73e537f",
+    "tables/calibration.csv": "9f48f04c9b0b4e24b6c87bf7cca8012f35063dee04bb5fcab4e7fc580e384504",
+    "tables/groups.csv": "1fe6789396378e8ace789bdabbda55288976e1d0239996656b7cfcb144924e23",
+    "tables/ml_grid.csv": "30e14a5f4fb9fbf76d832c7c580e912dc2e6a240f4dd60c61e097c3763d60285",
+    "tables/penalty_comparisons.csv": "22373081b1febfbf7619f3fd093ca78a55f6abcedd333191630308b496b84ee3",
+    "tables/population.csv": "2a880985d33e71c5469417041b93fc583a4c2aa6cea5e8e7b982d4a86a82e54d",
+    "tables/portfolio.csv": "f303b9fa0a48660b5dce41f63d97c4d84f49d395b87b56667bb93cb78c6b2d8d",
+    "tables/risk_diagnostics.csv": "84e5e26c792368c090e60036a3e403e5866e8764c755594abdd61680605bc7dd",
+    "penalty_calibration.pdf": "cd9154713f8ac91602ec24150f671e72ed2babfe006478a52b90c8fdb5bdf98e",
+    "capital_and_reach.pdf": "5e30f977ab1b94de392d3b0a662d05eafe8f27df6f28c76919a0253592adbc25"
+  },
+  "dataset_revision": "8a352e156a8c9dc39f09e0585aec721a0b3e3cb2",
+  "dataset_url": "https://huggingface.co/datasets/stephenmusaic/synthetic-lending-under-imperfect-information",
+  "dataset_anonymous_files_verified": 26,
+  "dataset_anonymous_bytes_verified": 59874558,
+  "bibliography_entries": 8,
+  "figures": 4,
+  "tables": 3
+}

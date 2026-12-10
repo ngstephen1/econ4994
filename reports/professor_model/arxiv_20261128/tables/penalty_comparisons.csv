@@ -1,0 +1,7 @@
+scenario_id,scope,comparison,n_applicants,lost_approvals,gained_approvals,net_approval_change,true_profit_lost_USD,true_profit_gained_USD,true_profit_change_USD,approval_rate_change_pp
+scenario_1_no_systemic,overall,ols_penalty_minus_ols_control,20000,1105,1601,496,527908438.7766778,524484367.6926082,-3424071.0840696096,2.48
+scenario_1_no_systemic,B=0,ols_penalty_minus_ols_control,11382,0,1601,1601,0.0,524484367.6926082,524484367.6926082,14.066069232120892
+scenario_1_no_systemic,B=1,ols_penalty_minus_ols_control,8618,1105,0,-1105,527908438.7766778,0.0,-527908438.7766778,-12.822000464144812
+scenario_2_systemic,overall,ols_penalty_minus_ols_control,20000,904,1523,619,479495038.9486637,474911042.37276405,-4583996.575899661,3.095
+scenario_2_systemic,B=0,ols_penalty_minus_ols_control,11382,0,1523,1523,0.0,474911042.37276405,474911042.37276405,13.380776664909506
+scenario_2_systemic,B=1,ols_penalty_minus_ols_control,8618,904,0,-904,479495038.9486637,0.0,-479495038.9486637,-10.489672777906707
