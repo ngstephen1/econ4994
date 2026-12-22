@@ -1,0 +1,277 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{newtxtext,newtxmath,microtype}
+\usepackage{amsmath,booktabs,array,graphicx}
+\usepackage[authoryear,round]{natbib}
+\usepackage{pgfplots}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Imperfect Information, Discrimination, and Machine Learning in Synthetic Lending},pdfauthor={Nguyen Phan Nguyen},pdfsubject={ECON 4994 research paper draft; frozen two-scenario lending comparison}}
+\pgfplotsset{compat=1.18}
+\definecolor{majority}{HTML}{405A70}
+\definecolor{minority}{HTML}{8C1D40}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{3pt}
+\setlength{\textfloatsep}{10pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\newcommand{\sigmoid}{\operatorname{sigmoid}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\naive}{na\"ive}
+\newcommand{\Naive}{Na\"ive}
+\newcommand{\pred}{\mathcal{P}}
+\newcommand{\train}{\mathcal{T}}
+\newcommand{\USD}{\textnormal{\$}}
+\makeatletter
+\let\tableinput\@@input
+\makeatother
+
+\title{\vspace{-1.5em}\textbf{Imperfect Information, Discrimination, and\\Machine Learning in Synthetic Lending}\vspace{-0.5em}}
+\author{Nguyen Phan Nguyen\\\small Virginia Tech, ECON 4994}
+\date{\small November 12, 2026 --- Research paper draft}
+
+\begin{document}
+\maketitle
+\vspace{-1.7em}
+\begin{abstract}
+\noindent This paper compares a \naive\ ordinary least squares (OLS) bank, a discriminating bank that adds a minority risk penalty, and a Gradient Boosting bank. A synthetic population of 100,000 applicants supports two matched risk scenarios: no systemic group differences and a minority disadvantage in hidden risk arising outside lending. Models use 80,000 training observations; lending and profits concern only 20,000 prediction applicants. OLS produces the highest true expected profit among the three tested banks. The calibrated discriminatory penalty lowers minority approval and slightly reduces profit. Gradient Boosting produces near-parity approval rates but 28.1\% and 13.3\% lower profit, with substantial unused capital. These findings are conditional on one realization, noisy targets, and an indivisible-tie cutoff policy.
+\end{abstract}
+\vspace{-0.5em}
+
+\section{Introduction and related literature}
+Banks allocate scarce funds without observing borrowers' true default probabilities or every determinant of repayment. They instead infer risk from observable characteristics, credit proxies, and imperfect historical-style measurements. A more flexible prediction method might improve allocation, but prediction accuracy, bank profit, and group approval parity are distinct outcomes. This paper asks how a simple bank, a bank applying an explicit minority penalty, and a flexible predictive bank perform under the same applicants, contracts, and capital constraint.
+
+The analysis separates two environments. In the first, majority and minority applicants share the same generating distributions, so the added penalty is arbitrary. In the second, minority applicants face an adverse shift in hidden risk that represents a systemic difference originating outside the lending decision. This construction distinguishes an imposed direct penalty from a group-related risk environment; it does not identify the causes of disparities in real credit markets.
+
+The credit literature gives no reason to assume that greater predictive flexibility automatically improves all group outcomes. \citet{fuster2022} compare traditional and machine learning default predictions using U.S. mortgage data. They find that Black and Hispanic borrowers are disproportionately less likely to benefit from machine learning, and their equilibrium model links flexibility to changes in within- and between-group interest-rate disparities. The present study instead uses synthetic applicants and a fixed capital budget to inspect approval and profit outcomes.
+
+\citet{bartlett2022} document mortgage pricing disparities among risk-equivalent minority and nonminority borrowers. Their study motivates separating creditworthiness from discriminatory treatment rather than interpreting every observed gap as evidence of the same mechanism. Here, discrimination is known by construction: the bank adds a positive risk-score penalty solely because an applicant is in the minority group. Neither its magnitude nor the synthetic group labels estimates a real-world discriminatory effect.
+
+Gradient boosting builds an additive prediction function through sequential improvements to a loss function \citep{friedman2001}. That flexibility is an empirical possibility, not a guarantee of higher lending profit. This paper's contribution is a transparent comparison with known hidden truth: model estimation, direct treatment, economic allocation, and evaluator-only profit can be kept distinct. The results describe the specified methods and lending rule, rather than a general ranking of OLS and machine learning.
+
+\clearpage
+\section{Synthetic data and the two risk scenarios}
+The study uses the existing 100,000-applicant population generated with seed 4994. A binary indicator defines the \textbf{majority} ($B_i=0$) and \textbf{minority} ($B_i=1$); these are abstract synthetic categories, not observed racial identities. There are 84,930 majority and 15,070 minority applicants. Independent primitive draws are specified as
+\begin{equation}
+\begin{gathered}
+\log Y_i\sim N(11,0.7^2),\quad D_i\sim N(0.35,0.16^2),\quad B_i\sim\operatorname{Bernoulli}(0.15),\\
+\epsilon_i\sim N(0,1),\qquad \omega_i\sim N(0,0.2^2),\qquad \eta_i\sim N(0,0.1^2).
+\end{gathered}
+\label{eq:draws}
+\end{equation}
+Normal parameters are stated as mean and variance above; the supplied dispersions are interpreted as standard deviations. Income is annual, while debt-to-income is left untruncated under the working specification. The draws, including any atypical debt-to-income values, are preserved rather than retrospectively calibrated.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Variables, interpretation, and information available to the bank}
+\begin{tabular}{@{}p{0.12\linewidth}p{0.60\linewidth}p{0.20\linewidth}@{}}
+\toprule
+Symbol & Definition & Bank role \\
+\midrule
+$Y_i$ & Annual applicant income; positive lognormal draw & Predictor \\
+$D_i$ & Debt-to-income ratio & Predictor \\
+$B_i$ & Minority indicator; $0$ denotes the majority & Scenario-dependent$^{a}$ \\
+$\epsilon_i^{(s)}$ & Hidden borrower factor in scenario $s$ & Unobserved \\
+$C_i^{(s)}$ & Noisy credit proxy for the hidden factor & Predictor \\
+$\omega_i$ & Noise in the credit proxy & Unobserved separately \\
+$p_i^{(s)}$ & True conditional per-period default probability & Evaluator only \\
+$PN_i^{(s)}$ & Continuous noisy risk measurement & Training target \\
+$\eta_i$ & Measurement error in $PN$ & Unobserved separately \\
+\bottomrule
+\end{tabular}
+\caption*{\footnotesize $^{a}$Both estimators use $Y,D,C$ in Scenario 1 and $Y,D,C,B$ in Scenario 2. The direct penalty uses $B$ in both scenarios. Bank observations do not include numerical true risk or the hidden factors.}
+\end{table}
+
+Let $\sigmoid(z)=(1+e^{-z})^{-1}$. The professor-derived working risk equation remains
+\begin{equation}
+p_i^{(s)}=\underbrace{\sigmoid(0.52-0.65\log Y_i)}_{P_{\mathrm{income},i}}\,
+\underbrace{\sigmoid(4+0.06D_i+\epsilon_i^{(s)})}_{P_{\mathrm{other},i}^{(s)}}.
+\label{eq:risk}
+\end{equation}
+In \textbf{Scenario 1 (no systemic differences)}, $\epsilon_i^{(1)}=\epsilon_i$ and its generating distribution is identical across groups. In \textbf{Scenario 2 (systemic differences)}, $\epsilon_i^{(2)}=\epsilon_i+B_i$, a one-standard-deviation minority shift. The credit signal and measurement are updated consistently:
+\begin{equation}
+C_i^{(s)}=0.4\epsilon_i^{(s)}+\omega_i,\qquad PN_i^{(s)}=0.8p_i^{(s)}+\eta_i.
+\label{eq:signals}
+\end{equation}
+Income, debt-to-income, group identities, $\omega$, and $\eta$ are matched across scenarios; majority observations are exactly unchanged. The shift is a researcher-chosen representation of an external disadvantage, not an estimated effect of prior discrimination.
+
+Mean Scenario 1 true PD is only 0.142208\%. Measurement-noise SD is about 183 times the SD of the scaled true-risk signal, and 49.453\% of original $PN$ values are negative. These values are retained because $PN$ is a measurement, not a probability. The 0.8 multiplier is not corrected. Scenario 2 raises minority population mean PD from 0.142285\% to 0.144759\%; the increase is modest because $P_{\mathrm{other}}$ is already near saturation. Equal Scenario 1 distributions do not imply identical finite-sample group means.
+
+\clearpage
+\section{Estimation, discrimination, and lending decisions}
+\subsection{Training and prediction separation}
+The original applicant-level split contains 80,000 training observations ($\train$) and 20,000 prediction observations ($\pred$). The prediction cohort contains 16,970 majority and 3,030 minority applicants. Training applicants never enter contracts, approvals, group denominators, or reported profits. The noisy target mimics information from previous lending or other models; it is not a panel of observed past loan outcomes. No selective-label or feedback process is simulated.
+
+For scenario $s$, define $x_i^{(1)}=(Y_i,D_i,C_i^{(1)})$ and $x_i^{(2)}=(Y_i,D_i,C_i^{(2)},B_i)$. Both estimators receive the same permitted features within a scenario. The \textbf{\naive\ bank} uses unregularized OLS with an intercept:
+\begin{equation}
+(\hat\beta_0^{(s)},\hat\beta^{(s)})=\arg\min_{b_0,b}\sum_{i\in\train}(PN_i^{(s)}-b_0-b'x_i^{(s)})^2,
+\quad f_{\mathrm{OLS},i}^{(s)}=\hat\beta_0^{(s)}+\hat\beta^{(s)\prime}x_i^{(s)}.
+\end{equation}
+It is a simple benchmark, not the correctly specified structural risk equation. In Scenario 2 it includes the fitted group coefficient and therefore is not a group-blind bank.
+
+The \textbf{ML bank} fits \texttt{HistGradientBoostingRegressor} to continuous $PN$ under squared-error loss. In the gradient-boosting formulation, $f_M(x)=f_0(x)+\nu\sum_{m=1}^M h_m(x)$: successive small regression trees approximate remaining prediction errors \citep{friedman2001}. Trees permit nonlinearities and interactions without manually specifying them. They produce piecewise-constant scores, which matters for allocation when exact score ties cannot be split.
+
+Within the original training cohort, a common deterministic split uses 64,000 observations for fitting and 16,000 for validation (PCG64; seed 4994, spawn key $(1102,0)$). Four settings cross maximum leaves $\{3,7\}$ with iterations $\{25,75\}$. Learning rate is 0.05, minimum leaf size 1,000, L2 regularization 10, and early stopping is disabled. Validation $PN$ MSE alone selects the setting; exact ties prefer fewer leaves, then fewer iterations. Both scenarios select \textbf{3 leaves and 25 iterations}, followed by refitting on all 80,000 training applicants. No prediction-cohort truth or profit selects the model.
+
+\subsection{The direct penalty and its calibration}
+For each method, raw scores are retained separately from the bounded probabilities used in accounting. The control and discriminating probabilities are
+\begin{equation}
+\hat p_{\mathrm{control},i}^{(s)}=\clip(f_{\mathrm{OLS},i}^{(s)},0,1),\qquad
+\hat p_{\mathrm{disc},i}^{(s)}=\clip(f_{\mathrm{OLS},i}^{(s)}+\delta B_i,0,1).
+\label{eq:penalty}
+\end{equation}
+The ML probability is $\clip(f_{M,i}^{(s)},0,1)$, with no manual penalty. Higher estimated PD worsens an applicant's ranking. Thus the direct penalty disadvantages minority applicants while preserving majority raw scores and the base OLS fit. Clipping imposes valid probability bounds; it does not calibrate predictions.
+
+Professor feedback corrected an earlier sign error and then reduced an overly large positive penalty. The final finite search tried a common $\delta$ in descending order: $0.005$, $0.0025$, $0.00125$, $0.000625$, $0.0003125$, $0.00015625$. Each candidate reoptimized only the two penalty cutoffs. Selection stopped at the first candidate for which minority approval was at least 5\% and strictly below majority approval in \emph{both} scenarios. With $a_g$ approvals and $n_g$ eligible applicants, the exact checks are $20a_1\geq n_1$ and $a_1n_0<a_0n_1$. At least 152 of 3,030 minority applicants must be approved. The selected value is \textbf{$\delta=0.0003125$}, or \textbf{0.03125 percentage points} of raw default risk. Selection uses bank-side approval counts only; nevertheless, it is explicitly a \emph{prediction-cohort illustrative policy calibration}, not an untouched confirmatory policy test. Numerical evaluator truth is released after bank decisions are frozen.
+
+\clearpage
+\subsection{Contracts, capital, and evaluation}
+All methods use the same prediction applicants and income-linked contracts: $T=30$, $\ell_i=\theta Y_i$ with $\theta=0.10$, principal $L_i=T\ell_i$, and payment $c_{it}=\ell_i(1+r)^t$ with $r=0.05$ \emph{per period}. A calendar length is not imposed. With conditional per-period default $p$ and absorbing default, the probability of receiving payment $t$ is $(1-p)^t$. Expected loan profit is
+\begin{equation}
+\Pi_i(p)=\sum_{t=1}^{30}\ell_i(1+r)^t(1-p)^t-L_i.
+\label{eq:profit}
+\end{equation}
+This is stylized, undiscounted accounting with no recovery, funding cost, transaction cost, or prepayment. It is not standard amortization. Large dollar profits reflect this schedule and low PD; they are not annual or realized returns.
+
+For method $m$, the bank chooses one common bounded-PD cutoff:
+\begin{equation}
+\max_{\tau}\sum_{i\in\pred}\mathbf{1}\{\hat p_{mi}\leq\tau\}\Pi_i(\hat p_{mi})
+\quad\text{s.t.}\quad
+\sum_{i\in\pred}\mathbf{1}\{\hat p_{mi}\leq\tau\}L_i\leq A.
+\label{eq:cutoff}
+\end{equation}
+Available capital is the unchanged \$1,826,087,220.7466326, 40\% of prediction requested principal. Whole loans and exact-score ties are indivisible; reject-all is a separate option. Every distinct-score prefix is checked, including independent rational-arithmetic verification. This is a restricted cutoff policy, not unrestricted portfolio optimization. The evaluator replaces perceived risk with true risk in Equation~\eqref{eq:profit} only after selection. The approval gap is minority minus majority approval, in percentage points (pp); proximity to zero measures parity, not overall fairness.
+
+\section{Results}
+\begin{table}[!ht]
+\centering\small
+\caption{Prediction-cohort approvals and approval-rate gaps}
+\label{tab:approvals}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Bank & Majority: count (rate) & Minority: count (rate) & Total & Gap (pp) \\
+\midrule
+\tableinput approval_rows.tex
+\bottomrule
+\end{tabular}
+\caption*{\footnotesize Denominators are 16,970 majority and 3,030 minority applicants in every row. The discriminating bank uses the same selected $\delta=0.0003125$ in both scenarios.}
+\end{table}
+
+The direct penalty reduces minority approvals from 580 to 383 in Scenario 1 and from 217 to 154 in Scenario 2, while increasing majority approvals. True profit falls by \textbf{\$23,312.55} (0.000985\%) and \textbf{\$354,515.28} (0.014985\%), respectively. These small net losses accompany substantial reallocations between groups; no desired profit loss entered penalty selection. OLS has the highest true expected profit among the three tested banks in each scenario. Gradient Boosting approves more applicants but earns \$665.38M and \$315.71M less, or \textbf{28.1\% and 13.3\% below OLS}. More approvals need not mean more funded principal when loan sizes differ.
+
+\clearpage
+\subsection{Profit, prediction, and group contributions}
+\begin{table}[!ht]
+\centering\small
+\caption{True expected bank profit and capital utilization}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Bank & Profit (\$M) & Change vs. OLS & Capital used & Unused (\$M) \\
+\midrule
+\tableinput economic_rows.tex
+\bottomrule
+\end{tabular}
+\caption*{\footnotesize Profit includes only funded prediction loans, evaluated at hidden true PD. Relative changes use the matched OLS control. Rounded totals can mask small dollar differences.}
+\end{table}
+
+Predictive diagnostics do not establish an ML advantage in hidden-risk recovery. Bounded true-risk MAE is 0.000456 for OLS versus 0.000631 for boosting in Scenario 1, and 0.000491 versus 0.000531 in Scenario 2 (probability units). Raw-score $PN$ RMSE is approximately 0.09966 for both methods in both scenarios, close to the 0.1 noise SD. Poor prediction of a new applicant's noisy $PN$ does not mean that averaging training labels reveals no risk signal. Likewise, minimizing validation $PN$ MSE is not the same objective as maximizing the eventual portfolio's true expected profit.
+
+\begin{table}[!ht]
+\centering\small
+\caption{True expected funded-loan profit per eligible applicant (\$000)}
+\begin{tabular}{@{}clrr@{}}
+\toprule
+Scenario & Bank & Majority & Minority \\
+\midrule
+\tableinput normalized_rows.tex
+\bottomrule
+\end{tabular}
+\caption*{\footnotesize Denominators include rejected applicants. These are bank profits associated with each group, not borrower welfare, household income gains, or profit on unfunded loans.}
+\end{table}
+
+The normalized values distinguish group size from bank profit contribution. Minority applicants account for only 15.15\% of the prediction cohort, so their total contributed profit is expected to be smaller even under similar approval rates. Under the direct penalty, majority and minority changes nearly cancel: Scenario 1 group contributions change by approximately +\$83.110M and -\$83.134M versus OLS, while Scenario 2 changes are +\$42.189M and -\$42.543M. A small aggregate loss therefore does not imply a small distributional change or make the imposed penalty nondiscriminatory.
+
+The common coefficient need not produce exactly 5\% minority approval. At $\delta=0.000625$, Scenario 1 passes with 245 approvals, but Scenario 2 fails with 107. The fifth candidate passes both with 383 and 154 approvals. The sixth is not tried; there is no finer or profit-based refinement.
+
+\clearpage
+\begin{figure}[t!]
+\centering
+\pgfplotsset{paperbars/.style={
+  ybar,bar width=10pt,width=0.96\linewidth,height=6.7cm,
+  xmin=-0.5,xmax=2.5,xtick={0,1,2},xticklabels={OLS,OLS+penalty,Boosting},
+  xticklabel style={font=\small,align=center},yticklabel style={font=\small},
+  label style={font=\small},title style={font=\small\bfseries},
+  axis lines*=left,tick align=outside,ymajorgrids=true,grid style={gray!18},
+  axis line style={gray!60},enlarge y limits=false,
+  legend style={font=\small,draw=none,legend columns=2,at={(0.5,1.18)},anchor=south},
+  /pgf/number format/1000 sep={,}
+}}
+\begin{subfigure}{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[paperbars,title={Scenario 1: Approval rates},ymin=0,ymax=100,ytick={0,20,40,60,80,100},ylabel={Within-group approval (\%)},legend entries={Majority,Minority}]
+\addplot[fill=majority,draw=majority] table[x=method,y=majority_rate,col sep=comma]{plot_scenario_1.csv};
+\addplot[fill=minority,draw=minority] table[x=method,y=minority_rate,col sep=comma]{plot_scenario_1.csv};
+\draw[densely dashed,gray] (axis cs:-0.5,5)--(axis cs:2.5,5);
+\end{axis}
+\end{tikzpicture}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[paperbars,title={Scenario 2: Approval rates},ymin=0,ymax=100,ytick={0,20,40,60,80,100},legend entries={Majority,Minority}]
+\addplot[fill=majority,draw=majority] table[x=method,y=majority_rate,col sep=comma]{plot_scenario_2.csv};
+\addplot[fill=minority,draw=minority] table[x=method,y=minority_rate,col sep=comma]{plot_scenario_2.csv};
+\draw[densely dashed,gray] (axis cs:-0.5,5)--(axis cs:2.5,5);
+\end{axis}
+\end{tikzpicture}
+\end{subfigure}
+
+\vspace{0.8em}
+\begin{subfigure}{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[paperbars,title={Scenario 1: Group profit contributions},ymin=0,ymax=2400,ytick={0,600,1200,1800,2400},ylabel={True expected profit (\$M)},legend entries={Majority,Minority}]
+\addplot[fill=majority,draw=majority] table[x=method,y=majority_profit_m,col sep=comma]{plot_scenario_1.csv};
+\addplot[fill=minority,draw=minority] table[x=method,y=minority_profit_m,col sep=comma]{plot_scenario_1.csv};
+\end{axis}
+\end{tikzpicture}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[paperbars,title={Scenario 2: Group profit contributions},ymin=0,ymax=2400,ytick={0,600,1200,1800,2400},legend entries={Majority,Minority}]
+\addplot[fill=majority,draw=majority] table[x=method,y=majority_profit_m,col sep=comma]{plot_scenario_2.csv};
+\addplot[fill=minority,draw=minority] table[x=method,y=minority_profit_m,col sep=comma]{plot_scenario_2.csv};
+\end{axis}
+\end{tikzpicture}
+\end{subfigure}
+\caption{\textbf{Two risk scenarios and three banks on the same prediction cohort.} Each panel contains three method clusters and two group bars. The dashed approval reference is 5\%; exact counts and rates are in Table~\ref{tab:approvals}. All profit bars are total true expected contributions from funded prediction loans; the two group bars sum to portfolio profit. Group sizes differ, so lower minority total contribution alone does not establish lower profitability per eligible applicant. OLS+penalty uses $\delta=0.0003125$ before clipping. Source: frozen minimum-5\% successor, November 3, 2026; vector plots redrawn from verified saved values.}
+\end{figure}
+
+\clearpage
+\section{Discussion, limitations, and conclusion}
+\subsection{What the model comparison establishes}
+Approval parity and profit do not move together uniformly. Without systemic differences, both OLS and Gradient Boosting have small gaps, but \textbf{OLS is closer to parity}: absolute gaps are 0.155 and 0.725 pp. With systemic differences, \textbf{Gradient Boosting is much closer}: 0.073 versus 14.565 pp. The direct penalty worsens minority disadvantage in both scenarios. Calling ML universally ``more equitable'' would therefore overstate even the approval comparison, and parity alone is not a complete fairness or welfare criterion.
+
+The profit shortfall is material, not ``slight.'' Gradient Boosting uses only 72.41\% and 87.25\% of available capital versus approximately 99.99\% for OLS. Its largest exact score blocks contain 8,204 and 7,128 applicants. The next entire admissible prefixes would require about \$3.145B and \$2.785B, exceeding the \$1.826B budget. The indivisible-tie rule therefore constrains expansion. Unused capital is a verified policy outcome rather than a failed solver. Rankings and loan composition also differ; this comparison does not causally apportion the profit shortfall between prediction error, ties, and unused capital.
+
+The target contains substantial measurement noise, and the selected shallow-tree model is deliberately regularized. Limited gains from flexibility here do not establish that noise alone causes the performance gap or that no other learner could perform better.
+
+\subsection{Scope and interpretation}
+These results use \textbf{one matched synthetic population and one noise realization}, not Monte Carlo means or estimates with population-sampling confidence intervals. Earlier repeated-noise studies compare different OLS policies and do not establish robustness for this three-bank design. Historical outputs are preserved; the paper reports the final minimum-5\% specification without pooling incompatible studies.
+
+Between-scenario differences combine the hidden-risk shift with adding $B$ to the information set; they do not isolate the shift holding information fixed. A fitted group coefficient is distinct from the imposed penalty, and the systemic scenario does not identify real-world discrimination. Clipping, restricted cutoffs, near-saturated risk, and stylized contracts condition all conclusions. Because penalty calibration uses prediction-cohort approvals, the final policy is not tested on an untouched cohort, although model estimation remains separate and evaluator profit never selects the penalty.
+
+\subsection{Conclusion}
+Under the stated uncertainty, contracts, and allocation rule, the \naive\ OLS bank earns the most true expected profit among the three tested banks. An arbitrary minority score penalty lowers minority access and yields small net profit losses at the final calibrated coefficient. Gradient Boosting produces near-parity approval rates but earns materially less and leaves more capital unused. The lesson is conditional: flexible risk estimation, group approval parity, and profitable allocation are different objectives, and their relationship depends on the data and lending rule. The present research ends with this comparison; additional learners, dynamic lending feedback, and robustness expansion are deferred.
+
+\begingroup
+\small
+\setlength{\bibsep}{2pt}
+\bibliographystyle{apalike}
+\bibliography{references}
+\endgroup
+\end{document}

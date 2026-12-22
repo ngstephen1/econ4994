@@ -1,0 +1,35 @@
+{
+  "status": "validated_seven_page_paper_draft",
+  "pages": 7,
+  "native_vector_plot_panels": 4,
+  "tables": 4,
+  "numbered_equations": 7,
+  "bibliography_entries": 3,
+  "frozen_input_files_verified": 29,
+  "preexisting_tracked_files_verified_unchanged": 425,
+  "all_pdf_pages_rendered_and_visually_inspected": true,
+  "latex_warning_or_overflow_count": 0,
+  "unresolved_citations_or_references": 0,
+  "new_models_fitted": 0,
+  "new_populations": 0,
+  "new_noise_draws": 0,
+  "new_policy_searches": 0,
+  "scientific_test_suites_rerun": false,
+  "prior_v2_lookup_failures_modified": false,
+  "source_data_checks": "12 group rows and six portfolios; denominators, approval sums, group profit sums, snapshot hashes",
+  "rendered_page_hashes": {
+    "final-1.png": "caf145ff89b9159f37bbd17ff0a150029bd7fcf4deba22ae8777a4aaaecea1ce",
+    "final-2.png": "9e842aacc5b32f27b05b96e366756f9bc1a6b9ca2b5b91802879f0e0b0c3a7f8",
+    "final-3.png": "9f334270e0edb55e4c3b654d78fd1d2d8a3ebe25f01b04a65b944af189e51ade",
+    "final-4.png": "fd689df2747640c905d79527a48488ecc1584a6fdc408750e641fba08403fea2",
+    "final-5.png": "291915a4b910425e3c1dbda5534afa75d165398a9db235bedef6a77a1ff92065",
+    "final-6.png": "830c7140ba0a4b8acfe306440ac7157b4b13d437c903d90307ce0c1dfdaa0bdf",
+    "final-7.png": "162b5170b5ff730d2a3b0a5b5f21716bacf8240e754d48dee40fceae9f92f394"
+  },
+  "pdf": {
+    "file": "lending_under_imperfect_information.pdf",
+    "bytes": 197806,
+    "sha256": "4eea8f7c8e4b1e4b05ba0804abbabeadd410c7b4f90a550ed0cf36f8809d5ef3"
+  },
+  "review_status": "draft_for_Sergio_review"
+}

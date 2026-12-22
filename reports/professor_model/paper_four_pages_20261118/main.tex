@@ -1,0 +1,76 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{newtxtext,newtxmath,microtype,booktabs,pgfplots,subcaption}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\definecolor{majority}{HTML}{405A70}
+\definecolor{minority}{HTML}{8C1D40}
+\pgfplotsset{compat=1.18}
+\makeatletter\let\tableinput\@@input\makeatother
+\raggedbottom
+\title{\vspace{-2em}Who Gets a Loan When Default Risk Is Uncertain?\\\large OLS, Direct Discrimination, and Gradient Boosting in Synthetic Lending}
+\author{Nguyen Phan Nguyen\\\small Virginia Tech, ECON 4994}
+\date{November 19, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+When default risk is uncertain, how does a bank's way of scoring applicants affect minority access to credit and expected bank profit? I compare three lending rules on the same 20,000 simulated applicants and budget. One uses ordinary least squares (OLS), one adds a minority penalty to the OLS score, and one uses gradient boosting. OLS earns the most expected profit in both scenarios. The penalty reduces minority approvals with little change in total profit. When the groups share the same risk distribution, OLS produces the closest approval rates. When minority borrowers face higher underlying risk, boosting nearly eliminates the approval gap. Boosting earns 28.1\% and 13.3\% less than OLS in the two scenarios, respectively.
+\end{abstract}
+\section{Introduction}
+Two lenders can face the same applicants, offer the same loans, and still fund different borrowers because they assign different scores to the same evidence. This paper asks how a bank's choice of risk score affects minority access to credit and expected bank profit when the bank cannot observe true default risk.
+
+I answer this question with a simulation of 100,000 borrowers. The banks learn from noisy risk measurements for 80,000 borrowers and make loans to the remaining 20,000 under the same budget. A simple OLS score provides the benchmark. Adding a penalty to that score measures the effect of direct discrimination. Using gradient boosting measures what changes when the bank can learn more flexible relationships from the same information. I make both comparisons first in a population with equal risk distributions across groups, then in one where minority borrowers face higher underlying risk.
+
+The largest changes in access need not carry the largest changes in profit. In the first scenario, the penalty cuts minority approvals from 580 to 383, yet expected bank profit falls by only about \$23,000 on a \$2.37 billion portfolio. In the second, the OLS bank approves about 22\% of majority applicants and 7\% of minority applicants. Boosting approves about 28\% of each group, but leaves more capital unused and earns 13.3\% less than OLS. Across these simulated portfolios, the most profitable rule is the same in both scenarios, while the rule that brings approval rates closest together depends on the risk environment.
+\subsection*{Related literature}
+\citet{bartlett2022} document differences in mortgage interest rates among borrowers with equivalent measured credit risk. Their finding motivates distinguishing a lender's treatment of borrowers from differences in creditworthiness. Here the distinction can be observed directly because the simulator records the hidden risk of every applicant, including those denied a loan.
+
+Using U.S. mortgage data, \citet{fuster2022} find that the benefits of machine learning can differ across borrower groups. Their outcome includes the distribution of interest rates. This study holds the contract fixed and follows the effects on who receives credit and how much the funded loans are worth.
+\newpage
+\section{Data, estimation, and loan allocation}
+The simulation draws 100,000 applicants. Annual income $Y$ is lognormal with $\log Y\sim N(11,0.7^2)$, debt-to-income $D\sim N(0.35,0.16^2)$, and minority membership $B\sim\mathrm{Bernoulli}(0.15)$. Majority applicants have $B=0$. Independent draws generate a hidden borrower factor $\epsilon\sim N(0,1)$, credit noise $\omega\sim N(0,0.2^2)$, and measurement noise $\eta\sim N(0,0.1^2)$.
+
+In Scenario 1, set $e=\epsilon$. In Scenario 2, set $e=\epsilon+B$, shifting minority hidden risk by one standard deviation. For each applicant, writing $\sigma(z)=1/(1+\exp(-z))$, the simulator computes
+\[
+ p=\sigma(0.52-0.65\log Y)\,\sigma(4+0.06D+e),\qquad
+ C=0.4e+\omega,\qquad PN=0.8p+\eta .
+\]
+Here $p$ is true conditional default risk per period, $C$ is an observable credit proxy, and $PN$ is the noisy historical-style risk measurement used to train the bank. Both scenarios reuse the same applicants and noise draws. The shift raises population mean minority risk from 0.14229\% to 0.14476\%. The second sigmoid is already close to one, which limits the increase. Measurement noise is large relative to individual risk differences. In Scenario 1, almost half of the continuous $PN$ observations fall below zero.
+
+\paragraph{Three banks.} Models train on 80,000 applicants. All approvals, contracts, and reported profits concern the other 20,000 applicants, including 16,970 majority and 3,030 minority borrowers. Both estimators use income, debt-to-income, and the credit proxy in Scenario 1. Scenario 2 adds group membership to both models.
+\begin{itemize}\setlength\itemsep{2pt}
+\item The \textbf{na\"ive bank} fits OLS with an intercept, choosing coefficients to minimize the sum of squared errors in predicting $PN$.
+\item The \textbf{discriminating bank} adds $\delta B$ to the same raw OLS estimate before clipping it to $[0,1]$. At $\delta=0.0003125$, every minority applicant receives a 0.03125 percentage point increase in estimated risk before clipping.
+\item The \textbf{ML bank} fits a sequence of small regression trees. Each tree uses splits in the observed variables to predict the errors left by the preceding trees \citep{friedman2001}. Validation on 16,000 of the training applicants selected 25 trees with up to three leaves in both scenarios. The selected model was then fit on all 80,000 training applicants.
+\end{itemize}
+\paragraph{Lending rule.} Each applicant requests principal $L_i=30\ell_i$, where $\ell_i=0.10Y_i$. Under the stylized contract, payment in period $t$ is $\ell_i(1.05)^t$. Default ends subsequent payments. For per-period default risk $q$, expected bank profit is
+\[
+ \Pi_i(q)=\sum_{t=1}^{30}\ell_i(1.05)^t(1-q)^t-L_i .
+\]
+Each bank clips its scores to $[0,1]$ and chooses the common risk cutoff that maximizes its estimated total profit under a \$1.826 billion budget. It funds whole requests at or below the cutoff, keeping exact score ties together. After decisions are fixed, the evaluator values each approved loan at its hidden true risk $p_i$.
+\newpage
+\section{Approval and portfolio results}
+\begin{figure}[!ht]\centering
+\input{charts}
+\caption{Scenario 1 has no systemic differences. Scenario 2 shifts minority hidden risk. Top panels show approvals as a percentage of eligible applicants in each group. The dashed line marks 5\%. Bottom panels show each group's contribution to true expected profit in millions of dollars. Minority applicants account for 15.15\% of the prediction cohort.}
+\end{figure}
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Bank & Profit (\$M) & vs.\ OLS & Budget used & Unused (\$M)\\\midrule
+\tableinput economic_rows.tex
+\bottomrule\end{tabular}
+\end{center}
+The penalty lowers minority approvals from 580 to 383 in Scenario 1 and from 217 to 154 in Scenario 2. Minority approval under the penalty is therefore 12.64\% and 5.08\%, below majority approval of 20.33\% and 22.46\%. The true expected profit losses relative to OLS are \$23,313 and \$354,515, respectively. Group totals reveal why the overall change can be small. In Scenario 1 the bank gains about \$83.11 million on majority loans while losing about \$83.13 million on minority loans.
+\newpage
+\section{Interpretation}
+\paragraph{Which bank comes closest to approval parity?} In Scenario 1, both OLS and boosting approve similar shares of majority and minority applicants. OLS is closer to parity, with an absolute approval gap of 0.155 percentage points versus 0.725 for boosting. In Scenario 2, the OLS bank approves 21.73\% of majority applicants and 7.16\% of minority applicants. Boosting approves 27.58\% and 27.66\%, respectively. The absolute gap narrows from 14.565 to 0.073 percentage points. Approval parity measures one aspect of access. Borrower welfare would also depend on the value and terms of the loans received.
+
+\paragraph{Why can boosting approve more applicants and earn less?}
+In Scenario 1, boosting funds 4,702 loans versus 3,802 for OLS. Yet those loans use only 72.4\% of the budget. In Scenario 2 it funds 5,519 versus 3,904 and uses 87.2\%. OLS deploys almost the entire budget in both cases. Two features help interpret this result. First, principal scales with income, so the number of loans and the dollars lent can move in opposite directions. Second, shallow trees give many applicants identical scores. To reach the next distinct score, the bank would have to fund an entire tied group. The next portfolios would require \$3.145 billion and \$2.785 billion, respectively, both beyond the budget. This explains why additional lending was infeasible under the chosen cutoff. The contribution of unused capital to the overall profit difference cannot be isolated from changes in loan composition in this comparison.
+
+\paragraph{Limits of the comparison.} Both scenarios use one population and one draw of measurement noise. Scenario 2 changes both hidden risk and the information the bank uses, so the cross-scenario contrast combines these changes. The penalty was chosen using prediction-cohort approval counts. It was the first value in a prespecified descending sequence to give minority applicants at least 5\% approval and a lower rate than majority applicants in both scenarios. Profit played no role in that choice. The 5\% result therefore describes an illustrative calibration on this cohort. Dollar profits also depend on the assumed growing payment schedule, per-period interest, and undiscounted cash flows.
+
+\paragraph{Conclusion.} For these simulated loans, a simple linear bank earned the highest expected profit. Adding a minority penalty shifted credit away from minority applicants with a comparatively small loss to the bank. Gradient boosting produced nearly equal group approval rates, particularly in the systemic scenario, while leaving more capital unused and earning less. The comparison shows why a lender's prediction method must be evaluated together with the funding rule that converts scores into loans.
+
+{\small\bibliographystyle{apalike}\bibliography{references}}
+\end{document}
