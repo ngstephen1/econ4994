@@ -6,6 +6,8 @@ Nguyen Phan Nguyen · Virginia Tech · December 2026
 
 [Read the preprint (PDF)](reports/professor_model/arxiv_20261128/lending_preprint.pdf) · [Download the publication release](https://github.com/ngstephen1/econ4994/releases/tag/preprint-v1) · [Explore the synthetic dataset](https://huggingface.co/datasets/stephenmusaic/synthetic-lending-under-imperfect-information) 237 downloads Dec 24nd 2026
 
+---
+
 How does an explicit penalty on minority applicants affect lending and bank profit? Can gradient boosting improve on a simple linear lender? This paper compares ordinary least squares (OLS), the same OLS score with a group penalty, and gradient boosting. All three lenders face the same 20,000 loan requests and capital budget in each of two simulated risk environments.
 
 | Outcome | Equal risk distributions | Systemic risk difference |
