@@ -4,7 +4,7 @@
 
 Nguyen Phan Nguyen · Virginia Tech · December 2026
 
-[Read the preprint (PDF)](reports/professor_model/arxiv_20261128/lending_preprint.pdf) · [Download the publication release](https://github.com/ngstephen1/econ4994/releases/tag/preprint-v1) · [Explore the synthetic dataset](https://huggingface.co/datasets/stephenmusaic/synthetic-lending-under-imperfect-information) 250 downloads Dec 24nd 2026
+[Read the preprint (PDF)](reports/professor_model/arxiv_20261128/lending_preprint.pdf) · [Download the publication release](https://github.com/ngstephen1/econ4994/releases/tag/preprint-v1) · [Explore the synthetic dataset](https://huggingface.co/datasets/stephenmusaic/synthetic-lending-under-imperfect-information) 258 downloads Dec 24nd 2026
 
 ---
 
